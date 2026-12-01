@@ -1,0 +1,40 @@
+[project]
+name = "duplex-speaker"
+version = "0.1.0"
+description = "A full-duplex voice speaker prototype: listens while it speaks, survives interruptions mid tool call, restores context after a network drop, and measures all of it."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "numpy>=1.26",
+    "httpx>=0.27",
+    "websockets>=12",
+    "pysilero-vad>=3.0",
+]
+
+[project.optional-dependencies]
+# Apple Silicon speech recognition (what I use on my Mac)
+mac = ["mlx-whisper>=0.4; sys_platform == 'darwin'"]
+# Portable speech recognition (Linux / Raspberry Pi / Intel)
+whisper = ["faster-whisper>=1.0"]
+# Kokoro neural TTS (TTS_BACKEND=kokoro); model files: python -m speaker.get_kokoro
+kokoro = ["kokoro-onnx>=0.4"]
+# MuJoCo speaker body
+sim = ["mujoco>=3.1"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[project.scripts]
+speaker = "speaker.server:main"
+speaker-bench = "bench.bench:main"
+speaker-body = "sim.speaker_body:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["speaker", "bench", "sim", "discovery"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

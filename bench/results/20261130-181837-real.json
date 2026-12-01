@@ -1,0 +1,101 @@
+{
+  "mode": "real",
+  "when": "2026-11-30T18:18:37",
+  "scenarios": {
+    "latency": {
+      "voice_to_voice_ms": [
+        2618,
+        3070,
+        3024
+      ],
+      "median_ms": 3024,
+      "note": "measured from the last mic frame of the question to the first reply audio; includes the end-of-speech wait",
+      "wall_s": 24.6
+    },
+    "barge_in": {
+      "talk_over_to_audio_stopped_ms": 383,
+      "answered_new_request": true,
+      "history_marks_interruption": true,
+      "heard_before_interrupt": "I can start a story about a lighthouse keeper... [interrupted by the user]",
+      "wall_s": 13.4
+    }
+  },
+  "server_metrics": {
+    "latency_ms": {
+      "voice_to_voice": {
+        "n": 5,
+        "p50": 2372.5,
+        "p95": 2626.5,
+        "max": 2627.6
+      },
+      "stt": {
+        "n": 5,
+        "p50": 581.7,
+        "p95": 589.3,
+        "max": 591.2
+      },
+      "llm_first_token": {
+        "n": 5,
+        "p50": 162.3,
+        "p95": 173.4,
+        "max": 174.2
+      },
+      "tts_first_sentence": {
+        "n": 5,
+        "p50": 1343.0,
+        "p95": 1377.3,
+        "max": 1379.7
+      },
+      "tool": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "interruptions": {
+      "barge_ins": 1,
+      "during_tool_call": 0,
+      "false_barge_ins": 0,
+      "noise_ignored": 0,
+      "stop_sent_ms": {
+        "n": 1,
+        "p50": 0.1,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "cancel_complete_ms": {
+        "n": 1,
+        "p50": 1.2,
+        "p95": 1.2,
+        "max": 1.2
+      }
+    },
+    "reconnects": {
+      "count": 1,
+      "offline_ms": {
+        "n": 1,
+        "p50": 207.4,
+        "p95": 207.4,
+        "max": 207.4
+      },
+      "context_restored_turns": {
+        "n": 1,
+        "p50": 4.0,
+        "p95": 4.0,
+        "max": 4.0
+      },
+      "resumed_sentences": 0,
+      "unheard_at_turn_end": 0
+    },
+    "cost": {
+      "last_session_cost_usd": 0.00294
+    },
+    "errors": 0,
+    "repeat_usage": {
+      "devices": 10,
+      "returning_devices": 0,
+      "active_last_7d": 10
+    }
+  }
+}

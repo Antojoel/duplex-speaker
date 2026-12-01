@@ -1,0 +1,11 @@
+data/
+bench/results/fake-data/
+bench/audio/*.wav
+__pycache__/
+.venv/
+*.pyc
+models/
+bench/results/real-data*/
+about.md
+.pytest_cache/
+.DS_Store

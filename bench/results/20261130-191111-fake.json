@@ -1,0 +1,124 @@
+{
+  "mode": "fake",
+  "when": "2026-11-30T19:11:11",
+  "scenarios": {
+    "latency": {
+      "voice_to_voice_ms": [
+        1143,
+        1139,
+        1137
+      ],
+      "median_ms": 1139,
+      "note": "measured from the last mic frame of the question to the first reply audio; includes the end-of-speech wait",
+      "wall_s": 56.1
+    },
+    "barge_in": {
+      "talk_over_to_audio_stopped_ms": 209,
+      "answered_new_request": true,
+      "history_marks_interruption": true,
+      "heard_before_interrupt": "Here is a longer answer so there is time to interrupt me... [interrupted by the user]",
+      "wall_s": 22.2
+    },
+    "tool_interrupt": {
+      "tool": "summarize_past_sessions",
+      "talk_over_to_stop_ms": 1899,
+      "interrupted_during_tool": true,
+      "tool_completed_ms": 1261.1,
+      "new_request_answered": true,
+      "wall_s": 39.5
+    },
+    "network_drop": {
+      "offline_s": 3.0,
+      "socket_open_to_restored_ms": 15,
+      "history_turns_restored": 4,
+      "sentences_heard_before_drop": 1,
+      "first_sentence_after_reconnect": "Sorry, I lost the connection. As I was saying,",
+      "wall_s": 43.0
+    },
+    "job_survives": {
+      "job_id": "cc8f48",
+      "announced_after_reconnect": true,
+      "announcement": "Your test timer for 3 seconds is done.",
+      "reconnect_to_announcement_ms": 8263,
+      "wall_s": 15.4
+    }
+  },
+  "server_metrics": {
+    "latency_ms": {
+      "voice_to_voice": {
+        "n": 9,
+        "p50": 477.6,
+        "p95": 480.6,
+        "max": 481.1
+      },
+      "stt": {
+        "n": 11,
+        "p50": 50.8,
+        "p95": 51.8,
+        "max": 52.1
+      },
+      "llm_first_token": {
+        "n": 10,
+        "p50": 151.6,
+        "p95": 152.4,
+        "max": 152.5
+      },
+      "tts_first_sentence": {
+        "n": 13,
+        "p50": 33.4,
+        "p95": 36.1,
+        "max": 36.8
+      },
+      "tool": {
+        "n": 1,
+        "p50": 1261.1,
+        "p95": 1261.1,
+        "max": 1261.1
+      }
+    },
+    "interruptions": {
+      "barge_ins": 2,
+      "during_tool_call": 1,
+      "false_barge_ins": 0,
+      "noise_ignored": 0,
+      "stop_sent_ms": {
+        "n": 2,
+        "p50": 0.2,
+        "p95": 0.2,
+        "max": 0.2
+      },
+      "cancel_complete_ms": {
+        "n": 2,
+        "p50": 1.5,
+        "p95": 1.7,
+        "max": 1.7
+      }
+    },
+    "reconnects": {
+      "count": 3,
+      "offline_ms": {
+        "n": 3,
+        "p50": 3008.9,
+        "p95": 4808.8,
+        "max": 5008.7
+      },
+      "context_restored_turns": {
+        "n": 3,
+        "p50": 4.0,
+        "p95": 4.0,
+        "max": 4.0
+      },
+      "resumed_sentences": 6,
+      "unheard_at_turn_end": 6
+    },
+    "cost": {
+      "last_session_cost_usd": 0.00188
+    },
+    "errors": 0,
+    "repeat_usage": {
+      "devices": 5,
+      "returning_devices": 1,
+      "active_last_7d": 5
+    }
+  }
+}

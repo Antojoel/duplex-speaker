@@ -1,0 +1,91 @@
+{
+  "mode": "real",
+  "when": "2026-11-30T19:16:42",
+  "scenarios": {
+    "job_survives": {
+      "job_id": "6434e4",
+      "announced_after_reconnect": true,
+      "announcement": "Your timer timer for 3 seconds is done.",
+      "reconnect_to_announcement_ms": 9368,
+      "wall_s": 19.2
+    }
+  },
+  "server_metrics": {
+    "latency_ms": {
+      "voice_to_voice": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "stt": {
+        "n": 1,
+        "p50": 552.1,
+        "p95": 552.1,
+        "max": 552.1
+      },
+      "llm_first_token": {
+        "n": 1,
+        "p50": 527.0,
+        "p95": 527.0,
+        "max": 527.0
+      },
+      "tts_first_sentence": {
+        "n": 3,
+        "p50": 1307.6,
+        "p95": 1477.0,
+        "max": 1495.8
+      },
+      "tool": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "interruptions": {
+      "barge_ins": 0,
+      "during_tool_call": 0,
+      "false_barge_ins": 0,
+      "noise_ignored": 0,
+      "stop_sent_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "cancel_complete_ms": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "reconnects": {
+      "count": 1,
+      "offline_ms": {
+        "n": 1,
+        "p50": 5009.4,
+        "p95": 5009.4,
+        "max": 5009.4
+      },
+      "context_restored_turns": {
+        "n": 1,
+        "p50": 2.0,
+        "p95": 2.0,
+        "max": 2.0
+      },
+      "resumed_sentences": 2,
+      "unheard_at_turn_end": 2
+    },
+    "cost": {
+      "last_session_cost_usd": 0.00155
+    },
+    "errors": 0,
+    "repeat_usage": {
+      "devices": 1,
+      "returning_devices": 0,
+      "active_last_7d": 1
+    }
+  }
+}

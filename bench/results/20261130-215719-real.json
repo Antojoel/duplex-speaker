@@ -1,0 +1,91 @@
+{
+  "mode": "real",
+  "when": "2026-11-30T21:57:19",
+  "scenarios": {
+    "barge_in": {
+      "talk_over_to_audio_stopped_ms": 367,
+      "answered_new_request": true,
+      "history_marks_interruption": true,
+      "heard_before_interrupt": "Sure, I'll tell you a story about a lighthouse keeper... [interrupted by the user]",
+      "wall_s": 22.5
+    }
+  },
+  "server_metrics": {
+    "latency_ms": {
+      "voice_to_voice": {
+        "n": 2,
+        "p50": 2771.8,
+        "p95": 2986.4,
+        "max": 3010.2
+      },
+      "stt": {
+        "n": 2,
+        "p50": 579.0,
+        "p95": 584.2,
+        "max": 584.8
+      },
+      "llm_first_token": {
+        "n": 3,
+        "p50": 296.5,
+        "p95": 467.3,
+        "max": 486.3
+      },
+      "tts_first_sentence": {
+        "n": 2,
+        "p50": 1342.2,
+        "p95": 1420.1,
+        "max": 1428.7
+      },
+      "tool": {
+        "n": 1,
+        "p50": 0.2,
+        "p95": 0.2,
+        "max": 0.2
+      }
+    },
+    "interruptions": {
+      "barge_ins": 1,
+      "during_tool_call": 0,
+      "false_barge_ins": 0,
+      "noise_ignored": 0,
+      "stop_sent_ms": {
+        "n": 1,
+        "p50": 0.1,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "cancel_complete_ms": {
+        "n": 1,
+        "p50": 2.1,
+        "p95": 2.1,
+        "max": 2.1
+      }
+    },
+    "reconnects": {
+      "count": 1,
+      "offline_ms": {
+        "n": 1,
+        "p50": 209.2,
+        "p95": 209.2,
+        "max": 209.2
+      },
+      "context_restored_turns": {
+        "n": 1,
+        "p50": 5.0,
+        "p95": 5.0,
+        "max": 5.0
+      },
+      "resumed_sentences": 0,
+      "unheard_at_turn_end": 0
+    },
+    "cost": {
+      "last_session_cost_usd": 0.00348
+    },
+    "errors": 0,
+    "repeat_usage": {
+      "devices": 16,
+      "returning_devices": 3,
+      "active_last_7d": 16
+    }
+  }
+}

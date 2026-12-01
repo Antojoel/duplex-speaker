@@ -1,0 +1,121 @@
+{
+  "mode": "real",
+  "when": "2026-11-30T17:05:48",
+  "scenarios": {
+    "latency": {
+      "voice_to_voice_ms": [
+        6059,
+        3186,
+        3038
+      ],
+      "median_ms": 3186,
+      "note": "measured from the last mic frame of the question to the first reply audio; includes the end-of-speech wait",
+      "wall_s": 26.9
+    },
+    "barge_in": {
+      "talk_over_to_audio_stopped_ms": 359,
+      "answered_new_request": true,
+      "history_marks_interruption": true,
+      "heard_before_interrupt": "I can do that, but first I need your permission to store some facts about this story in my memory... [interrupted by the user]",
+      "wall_s": 16.7
+    },
+    "tool_interrupt": {
+      "tool": "summarize_past_sessions",
+      "talk_over_to_stop_ms": 2699,
+      "interrupted_during_tool": false,
+      "tool_completed_ms": 509.9,
+      "new_request_answered": true,
+      "wall_s": 20.4
+    },
+    "network_drop": {
+      "offline_s": 3.0,
+      "socket_open_to_restored_ms": 16,
+      "history_turns_restored": 4,
+      "sentences_heard_before_drop": 1,
+      "first_sentence_after_reconnect": "Sorry, I lost the connection. As I was saying,",
+      "wall_s": 24.6
+    },
+    "job_survives": {
+      "skipped": "the model did not start a background job",
+      "wall_s": 31.8
+    }
+  },
+  "server_metrics": {
+    "latency_ms": {
+      "voice_to_voice": {
+        "n": 11,
+        "p50": 2662.7,
+        "p95": 4591.8,
+        "max": 5632.8
+      },
+      "stt": {
+        "n": 11,
+        "p50": 601.4,
+        "p95": 969.0,
+        "max": 1314.9
+      },
+      "llm_first_token": {
+        "n": 11,
+        "p50": 167.7,
+        "p95": 1374.7,
+        "max": 2519.7
+      },
+      "tts_first_sentence": {
+        "n": 12,
+        "p50": 1417.5,
+        "p95": 1531.0,
+        "max": 1604.7
+      },
+      "tool": {
+        "n": 2,
+        "p50": 255.1,
+        "p95": 484.4,
+        "max": 509.9
+      }
+    },
+    "interruptions": {
+      "barge_ins": 2,
+      "during_tool_call": 0,
+      "false_barge_ins": 0,
+      "noise_ignored": 0,
+      "stop_sent_ms": {
+        "n": 2,
+        "p50": 0.1,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "cancel_complete_ms": {
+        "n": 2,
+        "p50": 0.7,
+        "p95": 0.8,
+        "max": 0.8
+      }
+    },
+    "reconnects": {
+      "count": 2,
+      "offline_ms": {
+        "n": 2,
+        "p50": 1605.7,
+        "p95": 2867.3,
+        "max": 3007.5
+      },
+      "context_restored_turns": {
+        "n": 2,
+        "p50": 4.0,
+        "p95": 4.0,
+        "max": 4.0
+      },
+      "resumed_sentences": 1,
+      "unheard_at_turn_end": 1
+    },
+    "cost": {
+      "last_session_cost_usd": 0.0008
+    },
+    "errors": 0,
+    "repeat_usage": {
+      "devices": 5,
+      "returning_devices": 1,
+      "active_last_7d": 5
+    }
+  }
+}

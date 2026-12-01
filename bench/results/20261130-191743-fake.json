@@ -1,0 +1,99 @@
+{
+  "mode": "fake",
+  "when": "2026-11-30T19:17:43",
+  "scenarios": {
+    "tool_interrupt": {
+      "tool": "summarize_past_sessions",
+      "talk_over_to_stop_ms": 1902,
+      "interrupted_during_tool": true,
+      "tool_completed_ms": 1259.9,
+      "new_request_answered": true,
+      "wall_s": 39.5
+    },
+    "job_survives": {
+      "job_id": "7821e2",
+      "announced_after_reconnect": true,
+      "announcement": "Your test timer for 3 seconds is done.",
+      "reconnect_to_announcement_ms": 8270,
+      "wall_s": 15.4
+    }
+  },
+  "server_metrics": {
+    "latency_ms": {
+      "voice_to_voice": {
+        "n": 2,
+        "p50": 479.7,
+        "p95": 481.3,
+        "max": 481.5
+      },
+      "stt": {
+        "n": 4,
+        "p50": 51.3,
+        "p95": 52.0,
+        "max": 52.1
+      },
+      "llm_first_token": {
+        "n": 3,
+        "p50": 151.7,
+        "p95": 151.9,
+        "max": 151.9
+      },
+      "tts_first_sentence": {
+        "n": 5,
+        "p50": 34.3,
+        "p95": 37.6,
+        "max": 38.2
+      },
+      "tool": {
+        "n": 1,
+        "p50": 1259.9,
+        "p95": 1259.9,
+        "max": 1259.9
+      }
+    },
+    "interruptions": {
+      "barge_ins": 1,
+      "during_tool_call": 1,
+      "false_barge_ins": 0,
+      "noise_ignored": 0,
+      "stop_sent_ms": {
+        "n": 1,
+        "p50": 0.1,
+        "p95": 0.1,
+        "max": 0.1
+      },
+      "cancel_complete_ms": {
+        "n": 1,
+        "p50": 0.8,
+        "p95": 0.8,
+        "max": 0.8
+      }
+    },
+    "reconnects": {
+      "count": 1,
+      "offline_ms": {
+        "n": 1,
+        "p50": 5009.9,
+        "p95": 5009.9,
+        "max": 5009.9
+      },
+      "context_restored_turns": {
+        "n": 1,
+        "p50": 2.0,
+        "p95": 2.0,
+        "max": 2.0
+      },
+      "resumed_sentences": 3,
+      "unheard_at_turn_end": 3
+    },
+    "cost": {
+      "last_session_cost_usd": 0.00188
+    },
+    "errors": 0,
+    "repeat_usage": {
+      "devices": 2,
+      "returning_devices": 1,
+      "active_last_7d": 2
+    }
+  }
+}

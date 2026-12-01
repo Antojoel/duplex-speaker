@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>duplex-speaker</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <section class="device">
+    <div class="speaker" id="speaker">
+      <svg viewBox="0 0 240 240" id="ring" aria-label="LED ring"></svg>
+      <div class="grille"><span id="stateLabel">tap to start</span></div>
+    </div>
+    <div class="meters">
+      <label>mic <meter id="micMeter" min="0" max="1" value="0"></meter></label>
+      <label>out <meter id="outMeter" min="0" max="1" value="0"></meter></label>
+    </div>
+    <div class="buttons">
+      <button id="startBtn" class="primary">Start speaker</button>
+      <button id="dropBtn" disabled title="Close the socket and stay offline for 5 seconds">Simulate network drop (5 s)</button>
+      <button id="newBtn" title="Start a fresh conversation">New session</button>
+    </div>
+    <div class="buttons">
+      <label class="toggle"><input type="checkbox" id="consent"> Allow long-term memory</label>
+      <button id="forgetBtn">Forget me</button>
+    </div>
+    <form id="textForm"><input id="textIn" placeholder="…or type a message" autocomplete="off"><button>Send</button></form>
+    <p class="status" id="net">offline</p>
+  </section>
+
+  <section class="side">
+    <h2>Conversation</h2>
+    <ol id="log"></ol>
+    <h2>Measured <small>(this server, all sessions)</small></h2>
+    <dl id="metrics"></dl>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
