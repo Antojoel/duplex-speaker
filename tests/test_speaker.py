@@ -77,6 +77,41 @@ def test_memory_retention_and_forget(tmp_path):
     assert s.forget("d1") == 1 and s.facts("d1") == []
 
 
+def test_invite_gate_for_remote_visitors(cfg):
+    """With AUTH_REQUIRED=1 a visitor through the tunnel needs an invite; the invite link logs them in,
+    their device visit is recorded per person, and revoking cuts access. (TestClient = a non-local client.)"""
+    from fastapi.testclient import TestClient
+    from starlette.websockets import WebSocketDisconnect as WSD
+    cfg.AUTH_REQUIRED = True
+    app = create_app(cfg)
+    store = app.state.store
+    code = store.add_invite("Minji")
+    via_tunnel = {"x-forwarded-for": "203.0.113.7", "x-forwarded-proto": "https"}
+    with TestClient(app, headers=via_tunnel, base_url="https://testserver") as c:   # browsers send Secure cookies over https only
+        r = c.get("/")
+        assert r.status_code == 401 and "invite" in r.text.lower()
+        assert c.get("/static/app.js").status_code == 401
+        assert c.get("/api/metrics").status_code == 401
+        with pytest.raises(WSD):
+            with c.websocket_connect("/ws/device"):
+                pass
+        assert c.get("/join/not-a-code", follow_redirects=False).status_code == 401
+        r = c.get(f"/join/{code}", follow_redirects=False)
+        assert r.status_code == 303 and "secure" in r.headers["set-cookie"].lower()
+        assert c.get("/").status_code == 200 and c.get("/static/app.js").status_code == 200
+        with c.websocket_connect("/ws/device", headers={"cookie": f"invite={code}"}) as ws:
+            ws.send_text('{"type": "hello", "device_id": "web-test1"}')
+            assert ws.receive_json()["type"] == "restored"
+        report = store.invite_report()
+        assert report[0][0] == "Minji" and report[0][3] == 1      # one person, one device
+        assert store.revoke_invite(code)
+        assert c.get("/").status_code == 401
+        c.cookies.clear()
+        r = c.post("/login", content=f"code={code}", headers={"content-type": "application/x-www-form-urlencoded"},
+                   follow_redirects=False)
+        assert r.status_code == 401                                 # revoked code no longer works
+
+
 def test_kokoro_falls_back_to_say_when_model_files_are_missing(cfg, caplog):
     from speaker.tts import make_tts
     cfg.TTS_BACKEND, cfg.KOKORO_MODEL = "kokoro", "/nonexistent/kokoro.onnx"

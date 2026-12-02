@@ -217,6 +217,9 @@ Seen in M1 and not visible in the bench: the interruption "Stop, what time is it
 - **Fixed on 30 Nov: `job_survives` could pass without the job being announced.** It matched any sentence with
   "timer" after reconnect, so in `20261130-191546-real.md` it matched the replayed "I have set the timer for 3
   seconds." and closed the socket; the job stayed `delivered=0`. It now waits for the job's "... is done." sentence.
+- Fixed on 2 Dec: after **New session** (or a server restart) the browser dropped every reply as late audio. The
+  new session numbers its turns from 1 again, but the page kept the old session's higher turn number. The page now
+  resets its turn tracking when a different session is restored (`web/app.js`, `restored` handler).
 - Fixed on 1 Dec: `set_timer`'s default label was "timer", so the announcement read "Your timer timer for 3 seconds
   is done." (as quoted in the 30 Nov results above). It now reads "Your timer for 3 seconds is done."
 - Fixed on 30 Nov: `summarize_past_sessions` crashed when the model passed `{"limit": null}` (`int(None)`); null

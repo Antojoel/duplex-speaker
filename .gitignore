@@ -9,3 +9,6 @@ bench/results/real-data*/
 about.md
 .pytest_cache/
 .DS_Store
+video/
+.env
+*.log

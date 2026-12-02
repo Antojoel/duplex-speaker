@@ -107,6 +107,11 @@ function connect() {
     }
     const m = JSON.parse(ev.data);
     if (m.type === "restored") {
+      // A new session (or a restarted server) numbers its turns from 1 again. Unless this is a reconnect to the same
+      // live session, forget the old turn number, or every reply would be dropped as "late audio" (line above).
+      if (!(m.reconnect && m.session_id === sessionId)) {
+        stopAll(); currentTurn = -1; assistantTurn = -1; assistantLi = null; pendingText.clear();
+      }
       online = true; backoff = 250; outRate = m.out_rate || 24000;
       sessionId = m.session_id; store.set("sessionId", sessionId);
       $("consent").checked = !!m.memory_consent; $("dropBtn").disabled = false;

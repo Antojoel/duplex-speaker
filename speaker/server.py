@@ -6,6 +6,8 @@
   /api/metrics      measured numbers (p50/p95) for the evidence report
   /api/memory       what the speaker remembers about a device (export)
   /api/debug/drop   force-close a device socket (bench, DEBUG_HOOKS=1 only)
+  /join/{code}      invite link: sets the invite cookie (AUTH_REQUIRED=1), then the speaker page
+  /login            invite code form (AUTH_REQUIRED=1)
 """
 
 from __future__ import annotations
@@ -17,9 +19,11 @@ import logging
 import time
 from pathlib import Path
 
+from urllib.parse import parse_qs
+
 import uvicorn
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import Config
@@ -32,6 +36,18 @@ from .tts import make_tts
 
 log = logging.getLogger("speaker")
 WEB = Path(__file__).resolve().parent.parent / "web"
+INVITE_COOKIE = "invite"
+INVITE_RECHECK_S = 10.0
+
+LOGIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>duplex-speaker: invite</title>
+<style>body{{font-family:system-ui,sans-serif;max-width:26rem;margin:15vh auto;padding:0 1rem;line-height:1.5}}
+input,button{{font:inherit;padding:.5rem .7rem}}input{{width:100%;box-sizing:border-box;margin:.5rem 0}}
+.err{{color:#b3261e}}</style></head><body>
+<h1>duplex-speaker</h1>
+<p>This research prototype runs on one laptop, so it is invite-only. Open the link you were sent, or paste your code.</p>
+<form method="post" action="/login"><input name="code" placeholder="invite code" autocomplete="off" autofocus>
+<button>Continue</button></form><p class="err">{error}</p></body></html>"""
 
 
 def create_app(cfg: Config | None = None, stt=None, llm=None, tts=None) -> FastAPI:
@@ -79,6 +95,46 @@ def create_app(cfg: Config | None = None, stt=None, llm=None, tts=None) -> FastA
     app = FastAPI(title="duplex-speaker", lifespan=lifespan)
     app.state.cfg, app.state.store, app.state.sessions, app.state.stt = cfg, store, sessions, stt
 
+    # ---- invites: with AUTH_REQUIRED=1, everything except /join and /login needs a valid invite cookie,
+    # unless the request comes from this machine directly (no proxy in between: bench, MuJoCo body, curl).
+    def is_local(conn) -> bool:
+        h = conn.headers
+        return (conn.client is not None and conn.client.host in ("127.0.0.1", "::1", "localhost")
+                and "cf-connecting-ip" not in h and "x-forwarded-for" not in h)
+
+    def invite_of(conn) -> str | None:
+        code = conn.cookies.get(INVITE_COOKIE)
+        return code if store.invite_name(code) else None
+
+    def allowed(conn) -> bool:
+        return not cfg.AUTH_REQUIRED or is_local(conn) or invite_of(conn) is not None
+
+    @app.middleware("http")
+    async def require_invite(request: Request, call_next):
+        if allowed(request) or request.url.path in ("/login",) or request.url.path.startswith("/join/"):
+            return await call_next(request)
+        if request.url.path == "/":
+            return HTMLResponse(LOGIN_PAGE.format(error=""), status_code=401)
+        return JSONResponse({"error": "invite required"}, status_code=401)
+
+    def welcome(request: Request, code: str):
+        if not store.invite_name(code):
+            return HTMLResponse(LOGIN_PAGE.format(error="That invite code is not valid."), status_code=401)
+        resp = RedirectResponse("/", status_code=303)
+        https = request.headers.get("x-forwarded-proto") == "https" or request.url.scheme == "https"
+        resp.set_cookie(INVITE_COOKIE, code, max_age=cfg.INVITE_COOKIE_DAYS * 86400,
+                        httponly=True, samesite="lax", secure=https)
+        return resp
+
+    @app.get("/join/{code}")
+    async def join(request: Request, code: str):
+        return welcome(request, code)
+
+    @app.post("/login")
+    async def login(request: Request):
+        form = parse_qs((await request.body()).decode(errors="ignore"))
+        return welcome(request, (form.get("code") or [""])[0].strip())
+
     @app.get("/")
     async def index():
         return FileResponse(WEB / "index.html")
@@ -87,6 +143,10 @@ def create_app(cfg: Config | None = None, stt=None, llm=None, tts=None) -> FastA
 
     @app.websocket("/ws/device")
     async def device_ws(ws: WebSocket):
+        if not allowed(ws):
+            await ws.close(code=4401)   # before accept: the browser sees the handshake refused
+            return
+        code = invite_of(ws) if cfg.AUTH_REQUIRED and not is_local(ws) else None
         await ws.accept()
         hello = json.loads(await ws.receive_text())
         if hello.get("type") != "hello":
@@ -106,12 +166,20 @@ def create_app(cfg: Config | None = None, stt=None, llm=None, tts=None) -> FastA
                 await session.ws.close(code=4001)
             session.detach(session.ws)
         store.touch_device(device_id, new_session=new)
+        if code:
+            store.record_visit(code, device_id)
         await session.attach(ws)
+        checked = time.time()
         try:
             while True:
                 msg = await ws.receive()
                 if msg["type"] == "websocket.disconnect":
                     break
+                if code and time.time() - checked > INVITE_RECHECK_S:   # revoked while connected: hang up
+                    checked = time.time()
+                    if not store.invite_name(code):
+                        await ws.close(code=4401)
+                        break
                 if msg.get("bytes") is not None:
                     await session.on_audio(msg["bytes"])
                 elif msg.get("text") is not None:
@@ -123,6 +191,9 @@ def create_app(cfg: Config | None = None, stt=None, llm=None, tts=None) -> FastA
 
     @app.websocket("/ws/body")
     async def body_ws(ws: WebSocket):
+        if not allowed(ws):
+            await ws.close(code=4401)
+            return
         await ws.accept()
         bodies.add(ws)
         try:

@@ -87,6 +87,12 @@ Optional MuJoCo body (second terminal; `mjpython` is needed on macOS):
 uv run --extra sim mjpython -m sim.speaker_body      # --headless prints state instead of opening a window
 ```
 
+### Share it with testers (invite-only)
+
+Invited people anywhere can use the speaker running on your Mac through an HTTPS tunnel, with personal invite codes
+(`AUTH_REQUIRED=1`) that count each person once and show who came back. Setup, daily commands, invites and
+troubleshooting: [SHARING.md](SHARING.md).
+
 ### Settings
 
 Every setting is in `speaker/config.py` and can be overridden with an environment variable of the same name.
@@ -103,6 +109,8 @@ Every setting is in `speaker/config.py` and can be overridden with an environmen
 | `SILERO_THRESHOLD` / `SILERO_THRESHOLD_SPEAKING` | 0.5 / 0.8 | lower if quiet speech is missed |
 | `DATA_DIR` | `data` | SQLite database and drafted documents |
 | `DEBUG_HOOKS` | 0 | test-only endpoints (`/api/debug/*`) |
+| `AUTH_REQUIRED` | 0 | 1 = invite code needed for anyone not on this machine (see "Share it with testers") |
+| `PUBLIC_URL` | `http://127.0.0.1:8765` | base of the invite links `speaker.invite add` prints |
 
 Inspect what happened: `sqlite3 data/speaker.db "select message from turns order by id desc limit 12"` and
 `curl -s localhost:8765/api/metrics | python -m json.tool`.
@@ -110,7 +118,7 @@ Inspect what happened: `sqlite3 data/speaker.db "select message from turns order
 ## Test and measure it
 
 ```bash
-uv run --extra dev pytest -q                        # 21 tests with stand-in models
+uv run --extra dev pytest -q                        # 22 tests with stand-in models
 uv run python -m bench.bench --mode fake            # the 5 scenarios with stand-in models (logic only, any machine)
 ```
 
@@ -154,6 +162,13 @@ uv run python -m bench.manual_check                 # M1 to M8; --only M2 M8 for
   seconds." with no timer) and, right after an interrupted reply, called `get_time` 3 of 7 times. qwen2.5:14b called
   both every time in the same runs (`get_time` 5 of 5, `set_timer` 3 of 3) but its first token is slower (p50 296.5 ms
   vs 160.9 ms). Reproduce: `OLLAMA_MODEL=qwen2.5:7b`, `bench --mode real --only barge_in job_survives`, read `turns`.
+- **qwen2.5:14b sometimes answers the time without its clock tool.** Seen while recording the demo on 2 Dec
+  (qwen2.5:14b + Kokoro, real microphone): after an interruption, "What is the time now?" got only "Let me check the
+  time for you." with no `get_time` call (n=1); and right after a cancelled `summarize_past_sessions`, "Never mind,
+  what is the time now?" got an invented "15:30" at 14:42 with no `get_time` call (n=1). The same interruption also
+  lost its start: "Stop" came through as "No." Reproduce: ask for a long story, interrupt it, ask the time; then
+  say "Summarize my past sessions", interrupt while the ring is amber with "Never mind, what time is it?", and
+  check `turns` for a `get_time` call.
 - **A very fast tool can finish before the interruption is detected.** With 7b, `summarize_past_sessions` took 266.9
   and 265.2 ms in 2 of 3 runs, finished before speech was confirmed (160 ms of voiced audio), and the interrupt landed while
   the reply was being written: the summary was never spoken, but history keeps the result instead of `CANCELLED`.
@@ -182,6 +197,8 @@ bench/      simulated device client, the 5 scenarios, manual test guide, results
 discovery/  evidence log, funnel, plan for finding the first users
 tests/      pytest with stand-in models
 docs/       measurement log
+SHARING.md  run it for invited testers through a tunnel
+DEMO_VIDEO.md  recording script for the demo video
 ```
 
 Third-party models and libraries keep their own licenses: Whisper (via mlx-whisper), Qwen2.5 (via Ollama),

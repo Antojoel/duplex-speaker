@@ -7,6 +7,7 @@ consent + retention), background jobs, and telemetry. One file, easy to inspect:
 from __future__ import annotations
 
 import json
+import secrets
 import sqlite3
 import threading
 import time
@@ -34,6 +35,12 @@ create table if not exists jobs (
 create table if not exists metrics (
   id integer primary key autoincrement, ts real, session_id text, device_id text,
   name text, value real, extra text
+);
+create table if not exists invites (            -- one row per invited person (AUTH_REQUIRED=1)
+  code text primary key, name text, created real, revoked int default 0
+);
+create table if not exists invite_visits (      -- each device connection made with that invite
+  code text, device_id text, ts real
 );
 create index if not exists idx_turns_session on turns(session_id, id);
 create index if not exists idx_metrics_name on metrics(name, ts);
@@ -126,3 +133,33 @@ class Store:
     def metric(self, session_id, device_id, name, value, **extra):
         self.q("insert into metrics(ts, session_id, device_id, name, value, extra) values(?,?,?,?,?,?)",
                (time.time(), session_id, device_id, name, float(value), json.dumps(extra) if extra else None))
+
+    # -- invites (AUTH_REQUIRED=1) ---------------------------------------------
+    def add_invite(self, name: str) -> str:
+        code = secrets.token_urlsafe(12)   # 96 random bits, URL-safe
+        self.q("insert into invites(code, name, created) values(?,?,?)", (code, name.strip(), time.time()))
+        return code
+
+    def invite_name(self, code: str | None) -> str | None:
+        """The invited person's name if the code exists and is not revoked, else None."""
+        if not code:
+            return None
+        rows = self.q("select name from invites where code=? and revoked=0", (code,))
+        return rows[0][0] if rows else None
+
+    def revoke_invite(self, code: str) -> bool:
+        before = self.invite_name(code)
+        self.q("update invites set revoked=1 where code=?", (code,))
+        return before is not None
+
+    def record_visit(self, code: str, device_id: str):
+        self.q("insert into invite_visits(code, device_id, ts) values(?,?,?)", (code, device_id, time.time()))
+
+    def invite_report(self) -> list[tuple]:
+        """Per person: name, code, revoked, devices, connections, days active, first visit, last visit."""
+        return self.q("""
+            select i.name, i.code, i.revoked,
+                   count(distinct v.device_id), count(v.ts),
+                   count(distinct date(v.ts, 'unixepoch', 'localtime')), min(v.ts), max(v.ts)
+            from invites i left join invite_visits v on v.code = i.code
+            group by i.code order by i.created""")

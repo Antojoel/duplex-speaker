@@ -76,6 +76,9 @@ class Config:
     HOST: str = "127.0.0.1"
     PORT: int = 8765
     DEBUG_HOOKS: bool = False            # enables /api/debug/* and transcript injection (tests/bench only)
+    AUTH_REQUIRED: bool = False          # invite codes for anyone not on this machine (public link); see speaker/invite.py
+    PUBLIC_URL: str = "http://127.0.0.1:8765"   # base of printed invite links, e.g. your tunnel's https address
+    INVITE_COOKIE_DAYS: int = 30
     FAKE_TTS_MS_PER_CHAR: float = 55.0   # fake backend only: how long fake speech lasts
 
     def __post_init__(self):
