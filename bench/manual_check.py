@@ -1,4 +1,4 @@
-"""Guided manual acceptance tests M1-M8 (about.md 5.3) in the browser, with automatic evidence from the database.
+"""Guided manual acceptance tests M1-M8 in the browser (results in docs/MEASUREMENTS.md), with automatic evidence from the database.
 
   uv run python -m bench.manual_check              # server must be running: uv run speaker
   uv run python -m bench.manual_check --only M1 M3

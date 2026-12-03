@@ -91,7 +91,7 @@ uv run --extra sim mjpython -m sim.speaker_body      # --headless prints state i
 
 Invited people anywhere can use the speaker running on your Mac through an HTTPS tunnel, with personal invite codes
 (`AUTH_REQUIRED=1`) that count each person once and show who came back. Setup, daily commands, invites and
-troubleshooting: [SHARING.md](SHARING.md).
+troubleshooting: [docs/SHARING.md](docs/SHARING.md).
 
 ### Settings
 
@@ -196,10 +196,18 @@ sim/        MuJoCo speaker body
 bench/      simulated device client, the 5 scenarios, manual test guide, results
 discovery/  evidence log, funnel, plan for finding the first users
 tests/      pytest with stand-in models
-docs/       measurement log
-SHARING.md  run it for invited testers through a tunnel
-DEMO_VIDEO.md  recording script for the demo video
+docs/       documentation (below)
 ```
+
+## Docs
+
+| File | What it covers |
+|---|---|
+| [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md) | Every bench and manual run: method, result files, numbers, and problems fixed while measuring |
+| [docs/SHARING.md](docs/SHARING.md) | Running it for invited testers anywhere through a Cloudflare tunnel, with invite codes |
+| [docs/DEMO_VIDEO.md](docs/DEMO_VIDEO.md) | Recording script for the demo video, with the source of every on-screen number |
+| [discovery/PLAN.md](discovery/PLAN.md) | Plan for finding the first 100 users, then 10,000 |
+| [bench/results/](bench/results/) | Raw result of every run (`*-real` real models, `*-fake` stand-in models, logic only; `*-manual` manual tests) |
 
 Third-party models and libraries keep their own licenses: Whisper (via mlx-whisper), Qwen2.5 (via Ollama),
 Kokoro-82M (via kokoro-onnx), Silero VAD (via pysilero-vad), MuJoCo.
